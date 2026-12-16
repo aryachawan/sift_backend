@@ -7,8 +7,7 @@
 > This document describes the product requirements, architecture, technical decisions, database design and implementation roadmap. It must distinguish between implemented functionality, work in progress and planned functionality.
 >
 > **Project name:** Sift  
-
-
+> **Project Configuration:** FastAPI Backend for processing + NextJS Frontend
 ---
 
 # 1. Problem Statement
