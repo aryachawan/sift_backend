@@ -1,6 +1,6 @@
 from enum import StrEnum
 from typing import Any
-from pydantic import BaseModel,Field
+from pydantic import BaseModel
 
 class Mode(StrEnum):
     GENERAL = "general"
@@ -9,8 +9,8 @@ class Mode(StrEnum):
 class InputType(StrEnum):
     TEXT = "text"
     AUDIO = "audio"
-    VIDEO = "video"
-    URL = "url"
+    VIDEO_URL = "video_url"
+    VIDEO_FILE = "video_file"
 
 class SubmissionStatus(StrEnum):
     PENDING = "pending"
@@ -21,8 +21,8 @@ class SubmissionStatus(StrEnum):
     FAILED = "failed"
 
 class ErrorResponse(BaseModel):
-    code: str = Field(examples=["TEXT_EMPTY"])
-    message: str = Field(examples=["Text content cannot be empty"])
+    code: str
+    message: str
     details: dict[str,Any] | None = None
 
 class HealthResponse(BaseModel):

@@ -33,6 +33,9 @@ class Settings(BaseModel):
             if origin.strip()
         ]
     )
+    ffmpeg_binary: str = Field(default_factory=lambda: os.getenv("FFMPEG_BINARY","ffmpeg"))
+    ffprobe_binary: str = Field(default_factory=lambda: os.getenv("FFPROBE_BINARY","ffprobe"))
+    
 
 @lru_cache
 def get_settings() -> Settings:
