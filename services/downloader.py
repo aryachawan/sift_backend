@@ -13,7 +13,6 @@ def download_video(url: str,target_directory: Path) -> Path:
         "outtmpl": str(target_directory / "source.%(ext)s"),
         "format": "bv*+ba/b",
         "merge_output_format": "mp4",
-        "ffmpeg_location": settings.ffmpeg_binary,
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
