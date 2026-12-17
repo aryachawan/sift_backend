@@ -7,8 +7,8 @@ class SubmissionRepository:
     table_name = "submissions"
 
     def find_by(self,column:str,value:str,mode:Mode) -> dict[str,Any] | None:
-        response = (get_supabase_client().table(self.table_name).select("*").eq(column,value).eq("mode",mode.value).limit(1).execute())
-        return response.data[0] if response else None
+        response = (get_supabase_client().table(self.table_name).select("*").eq(column,value).eq("mode",mode).limit(1).execute())
+        return response.data[0] if response.data else None
 
     def create(self,payload: dict[str,Any]) -> dict[str,Any]:
         response = (get_supabase_client().table(self.table_name).insert(payload).execute())
@@ -24,5 +24,12 @@ class SubmissionRepository:
         )
         return response.data[0]
 
-    def mark_failed(self,submission_id: UUID | str) -> None:
-        self.update(submission_id,{"status":"failed"})
+    def mark_failed(self,submission_id: UUID | str,error_code: str, error_message: str) -> None:
+        self.update(
+            submission_id,
+            {
+                "status":"failed",
+                "error_code":error_code,
+                "error_message":error_message
+            }
+        )

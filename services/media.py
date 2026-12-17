@@ -16,16 +16,31 @@ def probe_media(path: Path) -> dict:
         "json",
         str(path),
     ]
-    result = subprocess.run(
-        command,capture_output=True,text=True,check=False
-    )
+
+    try:
+        result = subprocess.run(command,capture_output=True,text=True,check=False)
+    except FileNotFoundError as exc:
+        raise SiftError(
+            code="FFPROBE_NOT_AVAILABLE",
+            message="FFprobe is not installed or is not available",
+            status_code=500
+        )  
+      
     if result.returncode != 0:
         raise SiftError(
             code="MEDIA_INVALID",
             message="The uploaded media could not be decoded",
             status_code=422
         )
-    return json.loads(result.stdout)
+
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise SiftError(
+            code="MEDIA_INVALID",
+            message="The media metadata could not be read.",
+            status_code=422,
+            ) from exc
 
 def validate_media(*,path: Path,expected_type: str,max_size_mb: int,max_duration_minutes: int) -> None:
     max_size_bytes = max_size_mb * 1024 * 1024
@@ -89,7 +104,15 @@ def prepare_audio(input_path: Path, output_path: Path) -> None:
         "pcm_s16le",
         str(output_path),
     ]
-    result = subprocess.run(command,capture_output=True,text=True,check=False)
+    
+    try:
+        result = subprocess.run(command,capture_output=True,text=True,check=False,)
+    except FileNotFoundError as exc:
+        raise SiftError(
+            code="FFMPEG_NOT_AVAILABLE",
+            message="FFmpeg is not installed or is not available",
+            status_code=500,
+    ) from exc
 
     if result.returncode != 0 or not output_path.exists():
         raise SiftError(

@@ -7,7 +7,7 @@ class TextSubmissionRequest(BaseModel):
     mode: Mode
 
 class VideoUrlSubmissionRequest(BaseModel):
-    url: str = Field(min_length=10,max_length=2_0000)
+    url: str = Field(min_length=10,max_length=2_000)
     mode: Mode
 
 class SubmissionResponse(BaseModel):

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 from tempfile import TemporaryDirectory
 from fastapi import APIRouter
 from core.config import get_settings
@@ -25,7 +26,7 @@ def response_from_record(record: dict,*,cache_hit:bool) -> SubmissionResponse:
         cache_hit=cache_hit
     )
 
-def prepare_submission(*,lookup_column:str,lookup_value: str,input_type: InputType,mode: str,extra_data: dict) -> type[dict,bool]:
+def prepare_submission(*,lookup_column:str,lookup_value: str,input_type: InputType,mode: str,extra_data: dict) -> tuple[dict[str,Any],bool]:
     settings = get_settings()
     existing = repository.find_by(lookup_column,lookup_value,mode)
 
@@ -92,6 +93,7 @@ async def submit_video_url(payload: VideoUrlSubmissionRequest) -> SubmissionResp
     if cache_hit:
         return response_from_record(record,cache_hit=True)
 
+    settings.temp_media_dir.mkdir(parents=True,exist_ok=True)
     try:
         with TemporaryDirectory(dir=settings.temp_media_dir) as temp_dir:
             directory = Path(temp_dir)
@@ -112,7 +114,6 @@ async def submit_video_url(payload: VideoUrlSubmissionRequest) -> SubmissionResp
             record = repository.update(
                 record["id"],
                 {
-                    "content_hash": content_hash,
                     "raw_text":transcript,
                     "status":SubmissionStatus.PROCESSING.value,
                 }

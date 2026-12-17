@@ -19,7 +19,7 @@ settings = get_settings()
 
 logging.basicConfig(
     level=settings.log_level.upper(),
-    format="$(asctime)s %(levelname)s %(name)s $(message)s"
+    format="%(asctime)s %(levelname)s %(name)s %(message)s"
 )
 
 app = FastAPI(
@@ -40,7 +40,7 @@ app.add_exception_handler(SiftError,sift_error_handler)
 @app.exception_handler(RequestValidationError)
 async def request_validation_error_handler(_: Request,exc: RequestValidationError) -> JSONResponse:
     payload = ErrorResponse(
-        code="VALIDATION ERROR",
+        code="VALIDATION_ERROR",
         message="The request data is invalid",
         details={"errors":exc.errors()}
     )
