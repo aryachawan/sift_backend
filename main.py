@@ -6,8 +6,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from core.config import get_settings
 from core.errors import SiftError,sift_error_handler
-from routers.health import router as health_router
 from schemas.common import ErrorResponse
+
+
+
+#router imports
+from routers.health import router as health_router
+from routers.submissions import router as submissions_router
+
 
 settings = get_settings()
 
@@ -51,3 +57,4 @@ async def request_context(request: Request, call_next):
     return response
 
 app.include_router(health_router)
+app.include_router(submissions_router)
