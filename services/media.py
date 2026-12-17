@@ -18,11 +18,17 @@ def probe_media(path: Path) -> dict:
     ]
 
     try:
-        result = subprocess.run(command,capture_output=True,text=True,check=False)
+        result = subprocess.run(command,capture_output=True,text=True,check=False,timeout=120)
+    except subprocess.TimeoutExpired as exc:
+        raise SiftError(
+            code="MEDIA_PROCESSING_TIMEOUT",
+            message="Media processing took too long",
+            status_code=422
+        ) from exc
     except FileNotFoundError as exc:
         raise SiftError(
             code="FFPROBE_NOT_AVAILABLE",
-            message="FFprobe is not installed or is not available",
+            message="FFprobe is not installed or is not available on PATH",
             status_code=500
         )  
       
@@ -70,7 +76,14 @@ def validate_media(*,path: Path,expected_type: str,max_size_mb: int,max_duration
             status_code=422
         )
 
-    duration = float(metadata.get("format",{}).get("duration") or 0)
+    try:
+        duration = float(metadata.get("format", {}).get("duration") or 0)
+    except (TypeError, ValueError) as exc:
+        raise SiftError(
+            code="MEDIA_DURATION_INVALID",
+            message="The media duration could not be determined.",
+            status_code=422,
+            ) from exc
     max_duration_seconds = max_duration_minutes * 60
 
     if duration <= 0:

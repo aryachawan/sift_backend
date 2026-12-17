@@ -3,11 +3,11 @@ from pydantic import BaseModel,Field
 from schemas.common import InputType,Mode,SubmissionStatus
 
 class TextSubmissionRequest(BaseModel):
-    text: str = Field(min_length=5,max_length=100_000)
+    text: str = Field(min_length=1,max_length=100_000)
     mode: Mode
 
 class VideoUrlSubmissionRequest(BaseModel):
-    url: str = Field(min_length=5,max_length=2_000)
+    url: str = Field(min_length=1,max_length=2_000)
     mode: Mode
 
 class SubmissionResponse(BaseModel):

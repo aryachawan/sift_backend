@@ -27,7 +27,7 @@ def response_from_record(record: dict[str,Any],*,cache_hit:bool) -> SubmissionRe
         input_type = record["input_type"],
         mode = record["mode"],
         status = record["status"],
-        raw_text = record["raw_text"],
+        raw_text = record.get("raw_text"),
         cache_hit=cache_hit
     )
 
@@ -212,7 +212,7 @@ async def submit_video_url(payload: VideoUrlSubmissionRequest,response: Response
         lookup_column="raw_url",
         lookup_value=url,
         input_type=InputType.VIDEO_URL,
-        mode=payload.mode.value,
+        mode=payload.mode,
         extra_data={
             "raw_url":url
         }
